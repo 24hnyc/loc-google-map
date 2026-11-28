@@ -1,0 +1,12 @@
+{
+  "name": "loc-google-map",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node scripts/scraper-local/server.mjs",
+    "check": "node --check scripts/scraper-local/server.mjs && node --check scripts/scraper-local/app.js && node --check scripts/scraper-local.test.mjs",
+    "test": "node --test scripts/scraper-local.test.mjs"
+  }
+}

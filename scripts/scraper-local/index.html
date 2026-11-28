@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tìm kiếm địa điểm Google Map</title>
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">ĐĐ</span> Tìm kiếm địa điểm</div>
+    <span class="local-mark">Máy này</span>
+  </header>
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Tìm kiếm địa điểm Google Map</h1>
+        <p>Tìm địa điểm, xem đánh giá và chọn ứng viên cần xác minh.</p>
+      </div>
+      <label class="history">Đợt chạy
+        <select id="history"><option value="">Chưa có đợt chạy</option></select>
+      </label>
+    </div>
+
+    <div class="workspace">
+      <section class="panel config" aria-labelledby="config-title">
+        <div class="panel-heading"><h2 id="config-title">Cấu hình tìm kiếm</h2></div>
+        <form id="settings">
+          <label for="province-select">Phạm vi tìm kiếm</label>
+          <select id="province-select" class="province-select">
+            <option value="">Tự nhập địa điểm</option>
+            <option value="Việt Nam">Việt Nam · Toàn quốc</option>
+          </select>
+          <label for="location">Địa điểm hoặc link tìm kiếm Maps</label>
+          <input id="location" name="location" required maxlength="2048" value="Phường Dĩ An, TP.HCM" aria-describedby="location-help">
+          <small id="location-help">Nhập tên địa bàn, tọa độ hoặc link tìm kiếm Google Maps.</small>
+          <label class="check-option"><input id="by-ward" name="byWard" type="checkbox" aria-describedby="ward-help">Tìm theo từng xã/phường</label>
+          <small id="ward-help">Dùng với một tỉnh/thành hoặc toàn Việt Nam.</small>
+          <label for="keywords">Từ khóa</label>
+          <textarea id="keywords" name="keywords" rows="4" placeholder="Ví dụ: quán cà phê" aria-describedby="keyword-help"></textarea>
+          <small id="keyword-help">Một từ khóa mỗi dòng.</small>
+          <div class="two-fields">
+            <label>Độ sâu tìm kiếm
+              <input name="depth" type="number" min="1" max="8" value="3" required>
+            </label>
+            <label>Mức thu phóng
+              <input name="zoom" type="number" min="12" max="20" value="15" required aria-describedby="zoom-help">
+            </label>
+          </div>
+          <small id="zoom-help">Thu phóng áp dụng khi nhập tọa độ.</small>
+          <fieldset>
+            <legend>Hàng chờ xác minh</legend>
+            <div class="two-fields">
+              <label>Sao tối thiểu
+                <input name="minStars" type="number" min="0" max="5" step="0.1" value="4.5" required>
+              </label>
+              <label>Lượt đánh giá tối thiểu
+                <input name="minReviews" type="number" min="0" max="1000000" value="20" required>
+              </label>
+            </div>
+            <label class="pace-label" for="rate">Ứng viên mỗi phút</label>
+            <input id="rate" name="rate" type="number" min="1" max="120" value="12" required aria-describedby="rate-help">
+            <small id="rate-help">Điều chỉnh nhịp đưa kết quả đạt ngưỡng vào hàng chờ. Mọi kết quả vẫn được lưu.</small>
+          </fieldset>
+          <div class="actions">
+            <button id="start" class="primary" type="submit">Bắt đầu tìm kiếm</button>
+            <button id="stop" type="button" disabled>Dừng</button>
+            <button id="resume" type="button" hidden>Tiếp tục đợt đã dừng</button>
+          </div>
+          <p id="notice" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="panel results" aria-labelledby="results-title">
+        <div class="panel-heading results-head">
+          <h2 id="results-title">Kết quả</h2>
+          <span class="status" id="status" role="status" aria-live="polite">Sẵn sàng</span>
+        </div>
+        <div class="run-summary" id="run-summary">
+          <dl class="metrics">
+            <div><dt>Ghim thu thập</dt><dd id="raw">0</dd></div>
+            <div><dt>Địa điểm khác nhau</dt><dd id="unique">0</dd></div>
+            <div><dt>Trong hàng chờ</dt><dd id="queued">0</dd></div>
+          </dl>
+          <p id="progress" class="progress-copy">Chọn địa điểm rồi bắt đầu tìm kiếm.</p>
+          <ul id="errors" hidden></ul>
+        </div>
+        <details class="scope-filters" id="scope-filters" hidden>
+          <summary>Lọc kết quả theo địa bàn<span id="scope-selection"></span></summary>
+          <div class="scope-fields">
+            <label>Tỉnh/thành
+              <select id="province-filter"><option value="">Tất cả tỉnh/thành</option></select>
+            </label>
+            <label>Xã/phường
+              <select id="ward-filter"><option value="">Tất cả xã/phường</option></select>
+            </label>
+            <small>Bộ lọc theo địa bàn truy vấn. Maps có thể trả thêm ghim ở khu vực lân cận.</small>
+          </div>
+        </details>
+        <div class="table-tools">
+          <div class="views" role="group" aria-label="Danh sách kết quả">
+            <button type="button" id="all" aria-pressed="true">Tất cả</button>
+            <button type="button" id="queue" aria-pressed="false">Hàng chờ</button>
+          </div>
+          <label class="filter"><span class="sr-only">Tìm trong kết quả</span>
+            <input id="filter" type="search" placeholder="Tìm tên, địa chỉ…">
+          </label>
+          <a id="download" class="button" hidden>Tải CSV</a>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Bảng kết quả tìm kiếm địa điểm">
+          <table>
+            <caption class="sr-only">Danh sách địa điểm từ Google Maps</caption>
+            <thead><tr><th scope="col">Địa điểm</th><th scope="col">Địa chỉ</th><th scope="col">Sao</th><th scope="col">Lượt</th><th scope="col">Bản đồ</th></tr></thead>
+            <tbody id="rows"><tr><td colspan="5" class="empty">Chưa có dữ liệu.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pages" id="pages" hidden>
+          <button type="button" id="previous-page">Trang trước</button>
+          <span id="page-count"></span>
+          <button type="button" id="next-page">Trang sau</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
